@@ -126,6 +126,10 @@ topLevel: {
 
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ cfg.rpcPort ];
 
+        # circus-evaluator leaks daemon connections; at systemd's default of 64
+        # the socket then refuses every other client, deploys included
+        systemd.sockets.nix-daemon.socketConfig.MaxConnections = 1024;
+
         services.circus = {
           enable = true;
           server.enable = true;

@@ -104,6 +104,7 @@
                 gitMinimal
                 gnugrep
                 gnused
+                jq
                 nodejs
                 openssh
                 tack

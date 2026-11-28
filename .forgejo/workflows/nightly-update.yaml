@@ -2,6 +2,9 @@ on:
   schedule:
     - cron: 0 2 * * *
   workflow_dispatch:
+env:
+  # tack reads the github token from nix.conf instead of hitting the API rate limit
+  TACK_NIX_CONF_TOKENS: "1"
 jobs:
   update:
     runs-on: x86_64-linux
@@ -32,3 +35,15 @@ jobs:
         run: |
           git diff HEAD origin/develop --quiet && echo "No changes to push" && exit 0
           git push
+  notify-failure:
+    needs: [update]
+    if: failure()
+    runs-on: x86_64-linux
+    steps:
+      - name: Report the failed run to Matrix
+        env:
+          MATRIX_CI_WEBHOOK: ${{ secrets.MATRIX_CI_WEBHOOK }}
+        run: |
+          [ -n "$MATRIX_CI_WEBHOOK" ] || exit 0
+          jq -n --arg text "❌ **$GITHUB_WORKFLOW** failed on \`$GITHUB_REF_NAME\`: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_NUMBER" '{text: $text}' \
+            | curl -fsS -H 'Content-Type: application/json' --data @- "$MATRIX_CI_WEBHOOK"

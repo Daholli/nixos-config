@@ -31,6 +31,7 @@ topLevel: {
         matrix-synapse
         matrix-authentication-service
         mautrix-signal
+        matrix-hookshot
         matrix-rtc
         sable-web
         website
@@ -90,25 +91,46 @@ topLevel: {
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxMv6Fxv+4Kgf0Uv6qBPqz2DXHt0yE9BE86X3rgubGC";
       };
 
+      # lets circus evaluate nixberry: its eval-time (IFD) builds are aarch64
+      sops.secrets."remotebuild/private-key".sopsFile = ../../../secrets/secrets.yaml;
+      programs.ssh.knownHosts.nixberry = {
+        hostNames = [ "100.90.93.35" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILfoc3gy5bS88zEj5B7KUmtwskAaG5zoIMcDrHfkxjGl";
+      };
+      nix = {
+        distributedBuilds = true;
+        settings.builders-use-substitutes = true;
+        buildMachines = [
+          {
+            # nixberry over tailscale
+            hostName = "100.90.93.35";
+            sshUser = "remotebuild";
+            sshKey = config.sops.secrets."remotebuild/private-key".path;
+            systems = [ "aarch64-linux" ];
+            protocol = "ssh-ng";
+          }
+        ];
+      };
+
       local.attic.watchStore.enable = true;
 
       local.circus = {
         sopsFile = ../../../secrets/secrets-loptland.yaml;
         domain = "ci.christophhollizeck.dev";
-        allowedUris = [
-          "https://git.sable.moe/SableClient/sable-next"
-          "https://git.christophhollizeck.dev/cholli/website.git"
-        ];
+        notifyWebhook = true;
         joinTokens.nixberry = "2731b449d3bba05def4f5400c2022b44f7f465681fe9369b4600f3fe4bf0ffa7";
         projects.nixos-config = {
           repo = "Daholli/nixos-config";
           branch = "develop";
-          buildBranches = true;
-          jobsets = [
-            "nixosConfigurations"
-            "packages"
-            "devShells"
-            "checks"
+          jobsets = {
+            nixosConfigurations = "nixosConfigurationsBySystem";
+            packages = "packages";
+            devShells = "devShells";
+            checks = "checks";
+          };
+          systems = [
+            "x86_64-linux"
+            "aarch64-linux"
           ];
         };
       };

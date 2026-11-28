@@ -9,6 +9,18 @@ topLevel: {
     let
       cfg = config.local.circus;
       secret = name: config.sops.secrets."circus/${name}".path;
+      jobsetsFor =
+        project:
+        lib.concatLists (
+          lib.mapAttrsToList (
+            name: attribute:
+            map (system: {
+              name = "${name}-${system}";
+              nix_expression = "${attribute}.${system}";
+              inherit system;
+            }) project.systems
+          ) project.jobsets
+        );
     in
     {
       imports = [ inputs.circus.nixosModules.circus ];
@@ -39,14 +51,7 @@ topLevel: {
           type = lib.types.ints.positive;
           default = 1;
         };
-        allowedUris = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ ];
-          description = ''
-            Extra URI prefixes allowed under restricted eval. circus derives
-            `git+https://…` for git inputs, but Lix checks the plain `https://…`.
-          '';
-        };
+        notifyWebhook = lib.mkEnableOption "posting build results to the generic webhook in the circus/notify-webhook secret";
         joinTokens = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
           default = { };
@@ -82,20 +87,20 @@ topLevel: {
                   default = "main";
                 };
                 jobsets = lib.mkOption {
-                  type = lib.types.listOf lib.types.str;
-                  default = [
-                    "packages"
-                    "checks"
-                  ];
-                  description = "Flake output attributes to build, one jobset each.";
-                };
-                buildBranches = lib.mkOption {
-                  type = lib.types.bool;
-                  default = false;
+                  type = lib.types.attrsOf lib.types.str;
+                  default = {
+                    packages = "packages";
+                    checks = "checks";
+                  };
                   description = ''
-                    Also evaluate every pushed branch in `<jobset>-branches` jobsets, so
-                    Forgejo shows circus statuses on PRs. They get no channel.
+                    Jobset name -> flake attribute with one child per system. Each
+                    becomes a `<name>-<system>` jobset evaluating `<attribute>.<system>`,
+                    so one evaluation never covers another system's builds.
                   '';
+                };
+                systems = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ "x86_64-linux" ];
                 };
               };
               config.url = lib.mkIf (project.config.repo != null) (
@@ -109,12 +114,15 @@ topLevel: {
       config = {
         sops.secrets =
           lib.genAttrs
-            [
-              "circus/forgejo-token"
-              "circus/webhook-secret"
-              "circus/encryption-key"
-              "circus/admin-password"
-            ]
+            (
+              [
+                "circus/forgejo-token"
+                "circus/webhook-secret"
+                "circus/encryption-key"
+                "circus/admin-password"
+              ]
+              ++ lib.optional cfg.notifyWebhook "circus/notify-webhook"
+            )
             (_: {
               inherit (cfg) sopsFile;
               restartUnits = [
@@ -125,6 +133,16 @@ topLevel: {
             });
 
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ cfg.rpcPort ];
+
+        # circus-evaluator leaks daemon connections; at systemd's default of 64
+        # the socket then refuses every other client, deploys included
+        systemd.sockets.nix-daemon.socketConfig.MaxConnections = 1024;
+
+        # the evaluator's fetcher cache outlives sources that a GC deletes and then
+        # hands out missing store paths; keep it in PrivateTmp and restart after GC
+        systemd.services.circus-evaluator.environment.XDG_CACHE_HOME = "/tmp/cache";
+        systemd.services.nh-clean.serviceConfig.ExecStartPost =
+          lib.mkIf config.programs.nh.clean.enable "+${config.systemd.package}/bin/systemctl try-restart circus-evaluator.service";
 
         services.circus = {
           enable = true;
@@ -149,7 +167,11 @@ topLevel: {
                 "aarch64-linux"
               ];
               poll_interval = 300;
-              allowed_uris = cfg.allowedUris;
+              # catppuccin, devenv and jbcontext all read built outputs during eval
+              allow_ifd = true;
+              # helix fetches ~300 tree-sitter grammars during eval from github,
+              # gitlab, codeberg and sourcehut; only our own repos are evaluated
+              restrict_eval = false;
             };
 
             queue_runner = {
@@ -166,6 +188,7 @@ topLevel: {
             notifications = {
               gitea_url = config.services.forgejo.settings.server.ROOT_URL;
               gitea_token_file = secret "forgejo-token";
+              webhook_url_file = lib.mkIf cfg.notifyWebhook (secret "notify-webhook");
             };
 
             declarative = {
@@ -177,26 +200,17 @@ topLevel: {
                   forge_type = "forgejo";
                   secret_file = secret "webhook-secret";
                 };
-                jobsets =
-                  map (expr: {
-                    name = expr;
-                    nix_expression = expr;
-                    inherit (project) branch;
-                    only_build_latest = true;
-                  }) project.jobsets
-                  ++ lib.optionals project.buildBranches (
-                    map (expr: {
-                      name = "${expr}-branches";
-                      nix_expression = expr;
-                      branch_pattern = "*";
-                      only_build_latest = true;
-                    }) project.jobsets
-                  );
+                jobsets = map (jobset: {
+                  inherit (jobset) name nix_expression;
+                  inherit (project) branch;
+                  systems = [ jobset.system ];
+                  only_build_latest = true;
+                }) (jobsetsFor project);
                 # advanced by circus only when an evaluation of the jobset fully succeeds
-                channels = map (expr: {
-                  name = "${name}-${expr}";
-                  jobset_name = expr;
-                }) project.jobsets;
+                channels = map (jobset: {
+                  name = "${name}-${jobset.name}";
+                  jobset_name = jobset.name;
+                }) (jobsetsFor project);
               }) cfg.projects;
               users = [
                 {

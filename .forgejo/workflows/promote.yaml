@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
 env:
   CIRCUS_URL: http://127.0.0.1:3010
-  CHANNELS: nixos-config-nixosConfigurations nixos-config-packages nixos-config-devShells nixos-config-checks
+  CHANNELS: >-
+    nixos-config-nixosConfigurations-x86_64-linux nixos-config-nixosConfigurations-aarch64-linux nixos-config-packages-x86_64-linux nixos-config-packages-aarch64-linux nixos-config-devShells-x86_64-linux nixos-config-devShells-aarch64-linux nixos-config-checks-x86_64-linux nixos-config-checks-aarch64-linux
 jobs:
   promote:
     # needs circus on localhost, so only loptland's runner
@@ -33,3 +34,15 @@ jobs:
           git config user.name "forgejo-actions[bot]"
           git merge --no-ff -m "promote $rev" "$rev"
           git push origin main
+  notify-failure:
+    needs: [promote]
+    if: failure()
+    runs-on: x86_64-linux
+    steps:
+      - name: Report the failed run to Matrix
+        env:
+          MATRIX_CI_WEBHOOK: ${{ secrets.MATRIX_CI_WEBHOOK }}
+        run: |
+          [ -n "$MATRIX_CI_WEBHOOK" ] || exit 0
+          jq -n --arg text "❌ **$GITHUB_WORKFLOW** failed on \`$GITHUB_REF_NAME\`: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_NUMBER" '{text: $text}' \
+            | curl -fsS -H 'Content-Type: application/json' --data @- "$MATRIX_CI_WEBHOOK"

@@ -21,6 +21,7 @@ _: {
           wrapProgram $out/bin/nix-audit \
             --prefix PATH : ${
               lib.makeBinPath [
+                pkgs.curl
                 pkgs.git
                 pkgs.nvd
                 sbomnix

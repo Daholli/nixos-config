@@ -25,10 +25,9 @@
         allowedUDPPorts = [ config.local.unbound.port ];
       };
 
-      networking.nameservers = [
-        "127.0.0.1"
-        "::1"
-      ];
+      # Static nameservers only reach resolvconf via network-local-commands, which a live
+      # switch does not start; resolvconf.conf is reapplied on every switch.
+      networking.resolvconf.useLocalResolver = true;
       networking.dhcpcd.extraConfig = "nooption domain_name_servers";
     };
 }

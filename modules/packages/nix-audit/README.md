@@ -1,5 +1,11 @@
 # nix-audit
 
+## Matrix summary
+
+With `NIX_AUDIT_MATRIX_WEBHOOK` set to a hookshot generic webhook, `report` also
+posts the delta (findings since the last audit and watchlist bumps) to Matrix.
+Posting is best-effort and happens before the mail, which keeps the full table.
+
 ## CycloneDX on demand
 
 Reports no longer carry CycloneDX SBOMs or Sunshine links. To get one for a host:

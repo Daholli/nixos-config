@@ -31,6 +31,7 @@ topLevel: {
         matrix-synapse
         matrix-authentication-service
         mautrix-signal
+        matrix-hookshot
         matrix-rtc
         sable-web
         website

@@ -248,6 +248,13 @@
             };
           };
 
+          # Public https because circus refuses plain-http or internal webhook targets.
+          "hooks.${matrixDomain}" = lib.mkIf config.services.matrix-hookshot.enable {
+            forceSSL = true;
+            useACMEHost = matrixDomain;
+            locations."/webhook/".proxyPass = "http://127.0.0.1:9000";
+          };
+
           "auth.${matrixDomain}" = lib.mkIf config.services.matrix-authentication-service.enable {
             forceSSL = true;
             useACMEHost = matrixDomain;

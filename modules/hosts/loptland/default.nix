@@ -122,11 +122,15 @@ topLevel: {
         projects.nixos-config = {
           repo = "Daholli/nixos-config";
           branch = "develop";
-          jobsets = [
-            "nixosConfigurations"
-            "packages"
-            "devShells"
-            "checks"
+          jobsets = {
+            nixosConfigurations = "nixosConfigurationsBySystem";
+            packages = "packages";
+            devShells = "devShells";
+            checks = "checks";
+          };
+          systems = [
+            "x86_64-linux"
+            "aarch64-linux"
           ];
         };
       };

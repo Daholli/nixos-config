@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
 env:
   CIRCUS_URL: http://127.0.0.1:3010
-  CHANNELS: nixos-config-nixosConfigurations nixos-config-packages nixos-config-devShells nixos-config-checks
+  CHANNELS: >-
+    nixos-config-nixosConfigurations-x86_64-linux nixos-config-nixosConfigurations-aarch64-linux nixos-config-packages-x86_64-linux nixos-config-packages-aarch64-linux nixos-config-devShells-x86_64-linux nixos-config-devShells-aarch64-linux nixos-config-checks-x86_64-linux nixos-config-checks-aarch64-linux
 jobs:
   promote:
     # needs circus on localhost, so only loptland's runner

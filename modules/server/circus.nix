@@ -9,6 +9,18 @@ topLevel: {
     let
       cfg = config.local.circus;
       secret = name: config.sops.secrets."circus/${name}".path;
+      jobsetsFor =
+        project:
+        lib.concatLists (
+          lib.mapAttrsToList (
+            name: attribute:
+            map (system: {
+              name = "${name}-${system}";
+              nix_expression = "${attribute}.${system}";
+              inherit system;
+            }) project.systems
+          ) project.jobsets
+        );
     in
     {
       imports = [ inputs.circus.nixosModules.circus ];
@@ -75,20 +87,20 @@ topLevel: {
                   default = "main";
                 };
                 jobsets = lib.mkOption {
-                  type = lib.types.listOf lib.types.str;
-                  default = [
-                    "packages"
-                    "checks"
-                  ];
-                  description = "Flake output attributes to build, one jobset each.";
-                };
-                buildBranches = lib.mkOption {
-                  type = lib.types.bool;
-                  default = false;
+                  type = lib.types.attrsOf lib.types.str;
+                  default = {
+                    packages = "packages";
+                    checks = "checks";
+                  };
                   description = ''
-                    Also evaluate every pushed branch in `<jobset>-branches` jobsets, so
-                    Forgejo shows circus statuses on PRs. They get no channel.
+                    Jobset name -> flake attribute with one child per system. Each
+                    becomes a `<name>-<system>` jobset evaluating `<attribute>.<system>`,
+                    so one evaluation never covers another system's builds.
                   '';
+                };
+                systems = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ "x86_64-linux" ];
                 };
               };
               config.url = lib.mkIf (project.config.repo != null) (
@@ -188,26 +200,17 @@ topLevel: {
                   forge_type = "forgejo";
                   secret_file = secret "webhook-secret";
                 };
-                jobsets =
-                  map (expr: {
-                    name = expr;
-                    nix_expression = expr;
-                    inherit (project) branch;
-                    only_build_latest = true;
-                  }) project.jobsets
-                  ++ lib.optionals project.buildBranches (
-                    map (expr: {
-                      name = "${expr}-branches";
-                      nix_expression = expr;
-                      branch_pattern = "*";
-                      only_build_latest = true;
-                    }) project.jobsets
-                  );
+                jobsets = map (jobset: {
+                  inherit (jobset) name nix_expression;
+                  inherit (project) branch;
+                  systems = [ jobset.system ];
+                  only_build_latest = true;
+                }) (jobsetsFor project);
                 # advanced by circus only when an evaluation of the jobset fully succeeds
-                channels = map (expr: {
-                  name = "${name}-${expr}";
-                  jobset_name = expr;
-                }) project.jobsets;
+                channels = map (jobset: {
+                  name = "${name}-${jobset.name}";
+                  jobset_name = jobset.name;
+                }) (jobsetsFor project);
               }) cfg.projects;
               users = [
                 {

@@ -39,6 +39,7 @@ topLevel: {
           type = lib.types.ints.positive;
           default = 1;
         };
+        notifyWebhook = lib.mkEnableOption "posting build results to the generic webhook in the circus/notify-webhook secret";
         joinTokens = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
           default = { };
@@ -101,12 +102,15 @@ topLevel: {
       config = {
         sops.secrets =
           lib.genAttrs
-            [
-              "circus/forgejo-token"
-              "circus/webhook-secret"
-              "circus/encryption-key"
-              "circus/admin-password"
-            ]
+            (
+              [
+                "circus/forgejo-token"
+                "circus/webhook-secret"
+                "circus/encryption-key"
+                "circus/admin-password"
+              ]
+              ++ lib.optional cfg.notifyWebhook "circus/notify-webhook"
+            )
             (_: {
               inherit (cfg) sopsFile;
               restartUnits = [
@@ -166,6 +170,7 @@ topLevel: {
             notifications = {
               gitea_url = config.services.forgejo.settings.server.ROOT_URL;
               gitea_token_file = secret "forgejo-token";
+              webhook_url_file = lib.mkIf cfg.notifyWebhook (secret "notify-webhook");
             };
 
             declarative = {

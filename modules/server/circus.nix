@@ -126,6 +126,12 @@ topLevel: {
         # the socket then refuses every other client, deploys included
         systemd.sockets.nix-daemon.socketConfig.MaxConnections = 1024;
 
+        # the evaluator's fetcher cache outlives sources that a GC deletes and then
+        # hands out missing store paths; keep it in PrivateTmp and restart after GC
+        systemd.services.circus-evaluator.environment.XDG_CACHE_HOME = "/tmp/cache";
+        systemd.services.nh-clean.serviceConfig.ExecStartPost =
+          lib.mkIf config.programs.nh.clean.enable "+${config.systemd.package}/bin/systemctl try-restart circus-evaluator.service";
+
         services.circus = {
           enable = true;
           server.enable = true;

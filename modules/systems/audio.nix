@@ -21,17 +21,16 @@
           alsa.support32Bit = true;
           pulse.enable = true;
 
-          # TODO: make sure that `wpctl settings --save bluetooth.autoswitch-to-headset-profile false` is set since the things below are not working
-          wireplumber.configPackages = [
-            (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/11-bluetooth-policy.conf" ''
-              wireplumber.settings = {
-                bluetooth.autoswitch-to-headset-profile = false
-              }
-            '')
-            (pkgs.writeTextDir "share/wireplumber/policy.lua.d/11-bluetooth-policy.conf" ''
-              bluetooth_policy.policy["media-role.use-headset-profile"] = false
-            '')
-          ];
+          # no HFP/HSP: apps opening the headset mic would drop headphones into mono call mode
+          wireplumber.extraConfig."11-bluetooth-policy" = {
+            "wireplumber.settings"."bluetooth.autoswitch-to-headset-profile" = false;
+            "monitor.bluez.properties"."bluez5.roles" = [
+              "a2dp_sink"
+              "a2dp_source"
+              "bap_sink"
+              "bap_source"
+            ];
+          };
         };
       };
 

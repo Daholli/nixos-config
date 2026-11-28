@@ -68,7 +68,7 @@
           logging.level = "info";
           permissions = [
             {
-              actor = "@cholli:${matrixDomain}";
+              actor = "@daholli:${matrixDomain}";
               services = [
                 {
                   service = "*";

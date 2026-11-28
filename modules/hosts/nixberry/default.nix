@@ -26,11 +26,12 @@ topLevel: {
         inherit sopsFile;
       };
 
-      local.forgejoRunner = {
+      local.attic.watchStore.enable = true;
+
+      local.circusAgent = {
         sopsFile = ../../../secrets/secrets-nixberry.yaml;
-        name = "nixberry";
-        uuid = "ff308046-bd13-47e6-82c5-953d8cee9e41";
-        maxJobs = 1;
+        # loptland over tailscale
+        runnerUrl = "circus://100.86.250.97:8443";
       };
 
       imports =
@@ -46,7 +47,7 @@ topLevel: {
           prometheus-exporters
           unbound-resolver
           bluetooth
-          forgejo-runner
+          circus-agent
 
           cholli
           root

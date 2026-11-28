@@ -6,6 +6,7 @@ on:
 env:
   NIX_AUDIT_SMTP_URL: smtps://forgejo%40christophhollizeck.dev@mail.christophhollizeck.dev:465
   NIX_AUDIT_SMTP_PASSWORD: ${{ secrets.AUDIT_SMTP_PASSWORD }}
+  NIX_AUDIT_MATRIX_WEBHOOK: ${{ secrets.MATRIX_AUDIT_WEBHOOK }}
 jobs:
   audit-x86_64:
     runs-on: x86_64-linux

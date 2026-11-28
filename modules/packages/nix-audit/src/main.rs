@@ -1,6 +1,7 @@
 mod bumps;
 mod deps;
 mod mail;
+mod matrix;
 mod scan;
 mod trend;
 
@@ -197,6 +198,14 @@ fn report(root: &Path, args: &ReportArgs) -> Result<()> {
     }
     if let Some(bumps) = bumps.as_ref().filter(|b| !b.changes.is_empty()) {
         body.push_str(&bumps::markdown(bumps));
+    }
+    // Matrix gets the delta only; the full table stays in the mail. Posted first and best-effort,
+    // so a broken mail path still leaves a notice.
+    if let Some(url) = matrix::webhook() {
+        match matrix::send(&url, &body) {
+            Ok(()) => println!("posted {} summary to Matrix", args.scope),
+            Err(e) => eprintln!("warning: Matrix summary not posted: {e:#}"),
+        }
     }
     body.push_str(&format!("---\n\n{}", scan::markdown(&findings)));
 

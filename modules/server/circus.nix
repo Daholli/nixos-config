@@ -149,6 +149,8 @@ topLevel: {
                 "aarch64-linux"
               ];
               poll_interval = 300;
+              # catppuccin, devenv and jbcontext all read built outputs during eval
+              allow_ifd = true;
               allowed_uris = cfg.allowedUris;
             };
 

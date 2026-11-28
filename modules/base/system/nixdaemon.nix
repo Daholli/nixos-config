@@ -14,8 +14,16 @@
       options.local.attic.work.enable =
         lib.mkEnableOption "the private work attic cache (pull via netrc, push via `attic push work:work`)";
 
+      options.local.attic.watchStore.enable =
+        lib.mkEnableOption "pushing every new store path to the cholli attic cache";
+
       config = lib.mkMerge [
         {
+          programs.tack = {
+            enable = true;
+            nixConfTokens = true;
+          };
+
           environment.systemPackages = with pkgs; [
             nixfmt
             nix-prefetch-git
@@ -102,7 +110,10 @@
                   "root"
                   username
                 ]
-                ++ lib.optional (config.services.forgejo-runner.instances ? native) "forgejo-runner";
+                ++ lib.optional (config.services.forgejo-runner.instances ? native) "forgejo-runner"
+                # lix ignores extra-trusted-users, which is how the circus modules add these
+                ++ lib.optional (config.services.circus.queueRunner.enable or false) "circus"
+                ++ lib.optional (config.services.circus-agent.enable or false) "circus-agent";
               in
               {
 
@@ -117,7 +128,7 @@
                 sandbox = "relaxed";
                 auto-optimise-store = true;
                 trusted-users = users;
-                allowed-users = users;
+                allowed-users = users ++ lib.optional config.local.attic.watchStore.enable "attic-watch-store";
                 allowed-uris = "github: https://github.com/ git+https://github.com/ gitlab: https://gitlab.com/ git+https://gitlab.com/ git+https://codeberg.org/ git+https://git.christophhollizeck.dev/";
                 substituters = [
                   "https://cache.lix.systems"
@@ -160,6 +171,20 @@
           };
 
           nix.settings.netrc-file = config.sops.templates."attic-netrc".path;
+        })
+        (lib.mkIf config.local.attic.watchStore.enable {
+          systemd.services.attic-watch-store = {
+            wantedBy = [ "multi-user.target" ];
+            after = [ "network-online.target" ];
+            wants = [ "network-online.target" ];
+            serviceConfig = {
+              ExecStart = "${lib.getExe' pkgs.attic "attic"} watch-store cholli";
+              Restart = "always";
+              RestartSec = 10;
+              DynamicUser = true;
+              SupplementaryGroups = [ "secrets-access" ];
+            };
+          };
         })
       ];
     };

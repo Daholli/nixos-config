@@ -37,19 +37,20 @@ topLevel: {
           # surfaces as "contact Rider support". Re-add the runpath in a phase
           # that runs *after* fixupPhase — postFixup runs before autoPatchelf,
           # which would overwrite it again.
-          rider = pkgs.jetbrains.rider.overrideAttrs (old: {
-            postPhases = (old.postPhases or [ ]) ++ [ "fixReSharperHostRunpath" ];
+          # TODO: re-enable once nixpkgs ships rider 2026.3 (NixOS/nixpkgs#593357)
+          # rider = pkgs.jetbrains.rider.overrideAttrs (old: {
+          #   postPhases = (old.postPhases or [ ]) ++ [ "fixReSharperHostRunpath" ];
 
-            fixReSharperHostRunpath = ''
-              for f in $out/rider/lib/ReSharperHost/linux-*/*; do
-                [ -f "$f" ] && [ -x "$f" ] || continue
-                if patchelf --print-needed "$f" 2>/dev/null | grep -q '^libstdc++\.so\.6$'; then
-                  echo "fixing libstdc++ runpath: $f"
-                  patchelf --add-rpath ${lib.getLib pkgs.stdenv.cc.cc}/lib "$f"
-                fi
-              done
-            '';
-          });
+          #   fixReSharperHostRunpath = ''
+          #     for f in $out/rider/lib/ReSharperHost/linux-*/*; do
+          #       [ -f "$f" ] && [ -x "$f" ] || continue
+          #       if patchelf --print-needed "$f" 2>/dev/null | grep -q '^libstdc++\.so\.6$'; then
+          #         echo "fixing libstdc++ runpath: $f"
+          #         patchelf --add-rpath ${lib.getLib pkgs.stdenv.cc.cc}/lib "$f"
+          #       fi
+          #     done
+          #   '';
+          # });
 
           plugins =
             inputs.nix-jetbrains-plugins.lib.pluginsForIdeWith
@@ -84,7 +85,7 @@ topLevel: {
 
           jetbrains.rust-rover
           (pkgs.jetbrains.plugins.addPlugins jetbrains.rust-rover (lib.attrValues plugins))
-          rider
+          # rider
 
           rocmPackages.amdsmi
 

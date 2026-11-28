@@ -24,6 +24,7 @@ topLevel: {
         loptland-acme
         forgejo
         forgejo-runner
+        circus
 
         # services
         attic
@@ -87,6 +88,29 @@ topLevel: {
         '';
         knownHosts."git.christophhollizeck.dev".publicKey =
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxMv6Fxv+4Kgf0Uv6qBPqz2DXHt0yE9BE86X3rgubGC";
+      };
+
+      local.attic.watchStore.enable = true;
+
+      local.circus = {
+        sopsFile = ../../../secrets/secrets-loptland.yaml;
+        domain = "ci.christophhollizeck.dev";
+        allowedUris = [
+          "https://git.sable.moe/SableClient/sable-next"
+          "https://git.christophhollizeck.dev/cholli/website.git"
+        ];
+        joinTokens.nixberry = "2731b449d3bba05def4f5400c2022b44f7f465681fe9369b4600f3fe4bf0ffa7";
+        projects.nixos-config = {
+          repo = "Daholli/nixos-config";
+          branch = "develop";
+          buildBranches = true;
+          jobsets = [
+            "nixosConfigurations"
+            "packages"
+            "devShells"
+            "checks"
+          ];
+        };
       };
 
       local.forgejoRunner = {

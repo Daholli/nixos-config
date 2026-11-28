@@ -30,3 +30,15 @@ jobs:
           NIX_AUDIT_SCOPE: nixberry
           NIX_AUDIT_STATE: /var/lib/forgejo-runner/native/nix-audit/nixberry.json
         run: nix run .#nix-audit -- report --host nixberry nixberry
+  notify-failure:
+    needs: [audit-x86_64, audit-nixberry]
+    if: failure()
+    runs-on: x86_64-linux
+    steps:
+      - name: Report the failed run to Matrix
+        env:
+          MATRIX_CI_WEBHOOK: ${{ secrets.MATRIX_CI_WEBHOOK }}
+        run: |
+          [ -n "$MATRIX_CI_WEBHOOK" ] || exit 0
+          jq -n --arg text "❌ **$GITHUB_WORKFLOW** failed on \`$GITHUB_REF_NAME\`: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_NUMBER" '{text: $text}' \
+            | curl -fsS -H 'Content-Type: application/json' --data @- "$MATRIX_CI_WEBHOOK"

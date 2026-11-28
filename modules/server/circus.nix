@@ -178,6 +178,8 @@ topLevel: {
               # helix fetches ~300 tree-sitter grammars during eval from github,
               # gitlab, codeberg and sourcehut; only our own repos are evaluated
               restrict_eval = false;
+              # a host evaluation peaks around 5 GB; parallel ones push loptland into swap
+              max_concurrent_evals = 1;
             };
 
             queue_runner = {

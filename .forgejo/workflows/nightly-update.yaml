@@ -2,6 +2,9 @@ on:
   schedule:
     - cron: 0 2 * * *
   workflow_dispatch:
+env:
+  # tack reads the github token from nix.conf instead of hitting the API rate limit
+  TACK_NIX_CONF_TOKENS: "1"
 jobs:
   update:
     runs-on: x86_64-linux

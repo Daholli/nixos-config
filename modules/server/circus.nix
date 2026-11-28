@@ -3,24 +3,13 @@ topLevel: {
     {
       config,
       lib,
+      pkgs,
       inputs,
       ...
     }:
     let
       cfg = config.local.circus;
       secret = name: config.sops.secrets."circus/${name}".path;
-      jobsetsFor =
-        project:
-        lib.concatLists (
-          lib.mapAttrsToList (
-            name: attribute:
-            map (system: {
-              name = "${name}-${system}";
-              nix_expression = "${attribute}.${system}";
-              inherit system;
-            }) project.systems
-          ) project.jobsets
-        );
     in
     {
       imports = [ inputs.circus.nixosModules.circus ];
@@ -87,20 +76,12 @@ topLevel: {
                   default = "main";
                 };
                 jobsets = lib.mkOption {
-                  type = lib.types.attrsOf lib.types.str;
-                  default = {
-                    packages = "packages";
-                    checks = "checks";
-                  };
-                  description = ''
-                    Jobset name -> flake attribute with one child per system. Each
-                    becomes a `<name>-<system>` jobset evaluating `<attribute>.<system>`,
-                    so one evaluation never covers another system's builds.
-                  '';
-                };
-                systems = lib.mkOption {
                   type = lib.types.listOf lib.types.str;
-                  default = [ "x86_64-linux" ];
+                  default = [
+                    "packages"
+                    "checks"
+                  ];
+                  description = "Flake output attributes to build, one jobset each.";
                 };
               };
               config.url = lib.mkIf (project.config.repo != null) (
@@ -138,11 +119,16 @@ topLevel: {
         # the socket then refuses every other client, deploys included
         systemd.sockets.nix-daemon.socketConfig.MaxConnections = 1024;
 
-        # the evaluator's fetcher cache outlives sources that a GC deletes and then
-        # hands out missing store paths; keep it in PrivateTmp and restart after GC
-        systemd.services.circus-evaluator.environment.XDG_CACHE_HOME = "/tmp/cache";
-        systemd.services.nh-clean.serviceConfig.ExecStartPost =
-          lib.mkIf config.programs.nh.clean.enable "+${config.systemd.package}/bin/systemctl try-restart circus-evaluator.service";
+        # keep the evaluator's fetcher cache across restarts, but drop it after a GC:
+        # it would otherwise keep handing out the sources the GC deleted
+        systemd.services.circus-evaluator = {
+          environment.XDG_CACHE_HOME = "/var/cache/circus-evaluator";
+          serviceConfig.CacheDirectory = "circus-evaluator";
+        };
+        systemd.services.nh-clean.serviceConfig.ExecStartPost = lib.mkIf config.programs.nh.clean.enable [
+          "+${lib.getExe' pkgs.coreutils "rm"} -rf /var/cache/circus-evaluator/nix"
+          "+${config.systemd.package}/bin/systemctl try-restart circus-evaluator.service"
+        ];
 
         services.circus = {
           enable = true;
@@ -172,6 +158,8 @@ topLevel: {
               # helix fetches ~300 tree-sitter grammars during eval from github,
               # gitlab, codeberg and sourcehut; only our own repos are evaluated
               restrict_eval = false;
+              # a host evaluation peaks around 5 GB; parallel ones push loptland into swap
+              max_concurrent_evals = 1;
             };
 
             queue_runner = {
@@ -200,17 +188,17 @@ topLevel: {
                   forge_type = "forgejo";
                   secret_file = secret "webhook-secret";
                 };
-                jobsets = map (jobset: {
-                  inherit (jobset) name nix_expression;
+                jobsets = map (expr: {
+                  name = expr;
+                  nix_expression = expr;
                   inherit (project) branch;
-                  systems = [ jobset.system ];
                   only_build_latest = true;
-                }) (jobsetsFor project);
+                }) project.jobsets;
                 # advanced by circus only when an evaluation of the jobset fully succeeds
-                channels = map (jobset: {
-                  name = "${name}-${jobset.name}";
-                  jobset_name = jobset.name;
-                }) (jobsetsFor project);
+                channels = map (expr: {
+                  name = "${name}-${expr}";
+                  jobset_name = expr;
+                }) project.jobsets;
               }) cfg.projects;
               users = [
                 {

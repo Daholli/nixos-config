@@ -32,6 +32,7 @@ topLevel: {
         sopsFile = ../../../secrets/secrets-nixberry.yaml;
         # loptland over tailscale
         runnerUrl = "circus://100.86.250.97:8443";
+        maxJobs = 2;
       };
 
       imports =

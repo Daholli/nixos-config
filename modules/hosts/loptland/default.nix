@@ -90,6 +90,27 @@ topLevel: {
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxMv6Fxv+4Kgf0Uv6qBPqz2DXHt0yE9BE86X3rgubGC";
       };
 
+      # lets circus evaluate nixberry: its eval-time (IFD) builds are aarch64
+      sops.secrets."remotebuild/private-key".sopsFile = ../../../secrets/secrets.yaml;
+      programs.ssh.knownHosts.nixberry = {
+        hostNames = [ "100.90.93.35" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILfoc3gy5bS88zEj5B7KUmtwskAaG5zoIMcDrHfkxjGl";
+      };
+      nix = {
+        distributedBuilds = true;
+        settings.builders-use-substitutes = true;
+        buildMachines = [
+          {
+            # nixberry over tailscale
+            hostName = "100.90.93.35";
+            sshUser = "remotebuild";
+            sshKey = config.sops.secrets."remotebuild/private-key".path;
+            systems = [ "aarch64-linux" ];
+            protocol = "ssh-ng";
+          }
+        ];
+      };
+
       local.attic.watchStore.enable = true;
 
       local.circus = {

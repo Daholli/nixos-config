@@ -3,6 +3,7 @@ topLevel: {
     {
       config,
       lib,
+      pkgs,
       inputs,
       ...
     }:
@@ -138,11 +139,16 @@ topLevel: {
         # the socket then refuses every other client, deploys included
         systemd.sockets.nix-daemon.socketConfig.MaxConnections = 1024;
 
-        # the evaluator's fetcher cache outlives sources that a GC deletes and then
-        # hands out missing store paths; keep it in PrivateTmp and restart after GC
-        systemd.services.circus-evaluator.environment.XDG_CACHE_HOME = "/tmp/cache";
-        systemd.services.nh-clean.serviceConfig.ExecStartPost =
-          lib.mkIf config.programs.nh.clean.enable "+${config.systemd.package}/bin/systemctl try-restart circus-evaluator.service";
+        # keep the evaluator's fetcher cache across restarts, but drop it after a GC:
+        # it would otherwise keep handing out the sources the GC deleted
+        systemd.services.circus-evaluator = {
+          environment.XDG_CACHE_HOME = "/var/cache/circus-evaluator";
+          serviceConfig.CacheDirectory = "circus-evaluator";
+        };
+        systemd.services.nh-clean.serviceConfig.ExecStartPost = lib.mkIf config.programs.nh.clean.enable [
+          "+${lib.getExe' pkgs.coreutils "rm"} -rf /var/cache/circus-evaluator/nix"
+          "+${config.systemd.package}/bin/systemctl try-restart circus-evaluator.service"
+        ];
 
         services.circus = {
           enable = true;

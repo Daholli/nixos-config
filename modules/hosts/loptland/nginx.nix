@@ -312,16 +312,22 @@ topLevel: {
             };
           };
 
-          # .well-known Matrix delegation so Matrix IDs are @user:alwayssleepy.online
-          "alwayssleepy.online" = {
+          # atproto handle verification for daholli.alwayssleepy.online
+          "daholli.${matrixDomain}" = {
             forceSSL = true;
             useACMEHost = matrixDomain;
 
-            # atproto handle verification for alwayssleepy.online
             locations."= /.well-known/atproto-did".extraConfig = ''
               default_type text/plain;
               return 200 "${topLevel.config.flake.meta.users.cholli.atprotoDid}";
             '';
+            locations."/".return = "404";
+          };
+
+          # .well-known Matrix delegation so Matrix IDs are @user:alwayssleepy.online
+          "alwayssleepy.online" = {
+            forceSSL = true;
+            useACMEHost = matrixDomain;
 
             locations."/.well-known/matrix/server" = {
               extraConfig = ''

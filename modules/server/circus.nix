@@ -113,6 +113,7 @@ topLevel: {
                 "circus/webhook-secret"
                 "circus/encryption-key"
                 "circus/admin-password"
+                "circus/signing-key"
               ]
               ++ lib.optional cfg.notifyWebhook "circus/notify-webhook"
             )
@@ -163,8 +164,16 @@ topLevel: {
               webhook_secret_encryption_key_file = secret "encryption-key";
             };
 
-            # outputs reach attic through attic watch-store instead
-            cache.enabled = false;
+            cache = {
+              enabled = true;
+              cache_url = "https://${cfg.domain}/nix-cache";
+            };
+
+            signing = {
+              enabled = true;
+              key_file = secret "signing-key";
+              public_key = "ci.christophhollizeck.dev-1:PXkxaqGHTeBWLNikfJiufvPRTBpVWGAP+saBXUWREQ8=";
+            };
 
             evaluator = {
               systems = [

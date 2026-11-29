@@ -112,8 +112,6 @@ topLevel: {
         ];
       };
 
-      local.attic.watchStore.enable = true;
-
       local.circus = {
         sopsFile = ../../../secrets/secrets-loptland.yaml;
         domain = "ci.christophhollizeck.dev";

@@ -293,7 +293,7 @@ url = "github:0xc000022070/zen-browser-flake"
 nixpkgs = "nixpkgs"
 
 [inputs.circus]
-url = "github:Daholli/circus/refactor-runner-only-missing-paths"
+url = "github:Daholli/circus/sha256-git-repos"
 
 [inputs.lix]
 url = "git+https://git.lix.systems/lix-project/lix?ref=release-2.96"

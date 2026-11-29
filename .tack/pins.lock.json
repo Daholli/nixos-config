@@ -2,7 +2,7 @@
   "$declared": {
     "catppuccin": "github:catppuccin/nix",
     "catppuccin-tide": "github:jocelynthode/catppuccin-tide",
-    "circus": "github:Daholli/circus/refactor-runner-only-missing-paths",
+    "circus": "github:Daholli/circus/sha256-git-repos",
     "dank-greeter": "github:duxlabs-dev/dux-greeter",
     "dankMaterialShell": "github:duxlabs-dev/dux-shell",
     "dankcalendar": "github:duxlabs-dev/dux-calendar",
@@ -74,9 +74,9 @@
     "type": "github",
     "owner": "Daholli",
     "repo": "circus",
-    "rev": "99ef6a0a57b8e7f8540dbff7884aa15df0d3fae4",
-    "narHash": "sha256-fBlKmL51HZc5Sd5un5qaUuazu85VTHeUlTSju+9GuME=",
-    "lastModified": 1795944963,
+    "rev": "5b282302c18139459d0f9bd5e647e1298d2b6b8a",
+    "narHash": "sha256-XUzvIzOzWFbGQrHJkTpBk4RD1z3X/9ZIpkxSpEwbEgU=",
+    "lastModified": 1795967251,
     "public": true
   },
   "dank-greeter": {

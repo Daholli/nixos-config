@@ -25,6 +25,7 @@ topLevel: {
         forgejo
         forgejo-runner
         tangled-knot
+        infra-automation
         circus
 
         # services
@@ -88,6 +89,10 @@ topLevel: {
             IdentityFile ${config.sops.secrets."modern-recorder/deploy-key".path}
             IdentitiesOnly yes
         '';
+        knownHosts.knot = {
+          hostNames = [ "[git.christophhollizeck.dev]:2222" ];
+          publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOnO9cd6GmjsQgy8upDPMZPxO9E6/NZ/+weQ3K8hQUY7";
+        };
         knownHosts."git.christophhollizeck.dev" = {
           extraHostNames = [ "git-old.christophhollizeck.dev" ];
           publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxMv6Fxv+4Kgf0Uv6qBPqz2DXHt0yE9BE86X3rgubGC";
@@ -147,6 +152,11 @@ topLevel: {
           uuid = "389bf7c2-6081-4d95-8f0a-7e0469d9d753";
           labels = [ "container:docker://node:20-bookworm" ];
         };
+      };
+
+      local.infraAutomation = {
+        sopsFile = ../../../secrets/secrets-loptland.yaml;
+        repoUrl = "ssh://daholli.alwayssleepy.online@git.christophhollizeck.dev:2222/daholli.alwayssleepy.online/infra";
       };
 
       local.tangledKnot = {

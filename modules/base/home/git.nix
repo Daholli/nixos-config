@@ -77,17 +77,16 @@ topLevel: {
                 cmd = ''ec "$BASE" "$LOCAL" "$REMOTE" "$MERGED"'';
                 trustExitCode = true;
               };
-              safe.directory = "/home/${username}/projects/config";
+              safe.directory = "/home/${username}/projects/daholli/infra";
               submodules.recurse = true;
               help.autocorrect = "prompt";
               maintenance = lib.mkIf cfg.enable {
                 repo = [
                   "/home/${username}/projects/NixOS/nixpkgs"
-                  "/home/${username}/projects/config"
+                  "/home/${username}/projects/daholli/infra"
                 ];
                 strategy = "incremental";
               };
-              lfs."https://git-old.christophhollizeck.dev/Daholli/nixos-config.git/info/lfs".locksverify = true;
             };
           };
 

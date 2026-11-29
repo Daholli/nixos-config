@@ -14,7 +14,7 @@
 
       system.autoUpgrade = {
         enable = true;
-        flake = "git+https://git-old.christophhollizeck.dev/Daholli/nixos-config";
+        flake = "git+https://git.christophhollizeck.dev/daholli.alwayssleepy.online/infra";
         dates = "06:30";
         randomizedDelaySec = "30m";
         fixedRandomDelay = true;

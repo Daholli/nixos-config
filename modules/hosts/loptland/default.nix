@@ -124,6 +124,7 @@ topLevel: {
           repo = "Daholli/nixos-config";
           branch = "develop";
           promoteWorkflow = "promote.yaml";
+          promoteJobsets = [ "nixosConfigurations" ];
           jobsets = [
             "nixosConfigurations"
             "packages"

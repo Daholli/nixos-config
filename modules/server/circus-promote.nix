@@ -25,17 +25,21 @@
           };
           script = ''
             rev=
-            for channel in ${lib.concatMapStringsSep " " (expr: "${name}-${expr}") project.jobsets}; do
-              r=$(curl -fsS "http://127.0.0.1:${toString cfg.port}/channel/$channel/git-revision") || exit 0
-              [ -z "$rev" ] || [ "$r" = "$rev" ] || exit 0
+            for channel in ${lib.concatMapStringsSep " " (expr: "${name}-${expr}") project.promoteJobsets}; do
+              r=$(curl -fsS "http://127.0.0.1:${toString cfg.port}/channel/$channel/git-revision") || { echo "$channel has no passing evaluation yet"; exit 0; }
+              if [ -n "$rev" ] && [ "$r" != "$rev" ]; then
+                echo "channels disagree ($channel at $r, others at $rev); waiting"
+                exit 0
+              fi
               rev=$r
             done
-            [ "$rev" = "$(cat "$STATE_DIRECTORY/rev" 2>/dev/null)" ] && exit 0
+            [ "$rev" = "$(cat "$STATE_DIRECTORY/rev" 2>/dev/null)" ] && { echo "$rev already dispatched"; exit 0; }
             curl -fsS -X POST \
               -H "Authorization: token $(< "$CREDENTIALS_DIRECTORY/token")" \
               -H "Content-Type: application/json" \
               -d '{"ref":"main"}' \
               "${config.services.forgejo.settings.server.ROOT_URL}/api/v1/repos/${project.repo}/actions/workflows/${project.promoteWorkflow}/dispatches"
+            echo "dispatched ${project.promoteWorkflow} for $rev"
             echo "$rev" > "$STATE_DIRECTORY/rev"
           '';
         }

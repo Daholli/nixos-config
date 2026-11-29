@@ -87,7 +87,13 @@ topLevel: {
                   type = lib.types.nullOr lib.types.str;
                   default = null;
                   example = "promote.yaml";
-                  description = "Workflow on `repo` to dispatch once all of the project's channels agree on a new revision.";
+                  description = "Workflow on `repo` to dispatch once the `promoteJobsets` channels agree on a new revision.";
+                };
+                promoteJobsets = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = project.config.jobsets;
+                  defaultText = lib.literalExpression "jobsets";
+                  description = "Jobsets whose channels must agree before `promoteWorkflow` is dispatched.";
                 };
               };
               config.url = lib.mkIf (project.config.repo != null) (

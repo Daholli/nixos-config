@@ -83,6 +83,12 @@ topLevel: {
                   ];
                   description = "Flake output attributes to build, one jobset each.";
                 };
+                promoteWorkflow = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  example = "promote.yaml";
+                  description = "Workflow on `repo` to dispatch once all of the project's channels agree on a new revision.";
+                };
               };
               config.url = lib.mkIf (project.config.repo != null) (
                 lib.mkDefault "${config.services.forgejo.settings.server.ROOT_URL}/${project.config.repo}.git"

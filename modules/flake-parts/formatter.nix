@@ -8,7 +8,7 @@
     inputs.git-hooks.flakeModule
   ];
 
-  perSystem = { config, ... }: {
+  perSystem = { config, system, ... }: {
     pre-commit = {
       check.enable = false;
       settings.hooks.treefmt = {
@@ -17,6 +17,9 @@
       };
     };
 
-    treefmt.imports = [ ./_treefmt.nix ];
+    treefmt = {
+      imports = [ ./_treefmt.nix ];
+      flakeCheck = system == "x86_64-linux";
+    };
   };
 }

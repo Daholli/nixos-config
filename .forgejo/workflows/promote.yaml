@@ -1,6 +1,5 @@
+# dispatched by circus-promote-nixos-config on loptland once every channel agrees
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
 env:
   CIRCUS_URL: http://127.0.0.1:3010

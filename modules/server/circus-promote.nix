@@ -49,7 +49,7 @@
         name: _:
         lib.nameValuePair "circus-promote-${name}" {
           wantedBy = [ "timers.target" ];
-          timerConfig.OnCalendar = "hourly";
+          timerConfig.OnCalendar = "*:0/15";
         }
       ) promoting;
     };

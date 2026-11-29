@@ -30,6 +30,7 @@
       "*/.gitignore"
       "_to_migrate/*"
       "secrets/*"
+      ".tack/default.nix"
       "LICENSE"
     ];
   };

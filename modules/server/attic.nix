@@ -20,6 +20,7 @@
         "nix-community.cachix.org-1"
         "helix.cachix.org-1"
         "nixos-raspberrypi.cachix.org-1"
+        "ci.christophhollizeck.dev-1"
       ];
 
       configHome = pkgs.linkFarm "atticd-local-xdg" {

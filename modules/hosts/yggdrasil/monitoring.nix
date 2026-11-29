@@ -5,6 +5,7 @@
       config,
       lib,
       pkgs,
+      inputs,
       ...
     }:
     let
@@ -43,6 +44,7 @@
         adguard = "${adguardExporter}/share/grafana/dashboard.json";
         synapse = "${pkgs.matrix-synapse-unwrapped.src}/contrib/grafana/synapse.json";
         immich = ./dashboards/immich.json;
+        circus = "${inputs.circus}/contrib/grafana/circus.json";
         # Upstream takes max over all temperature_types, which always picks the critical limit.
         smartctl = pkgs.runCommand "grafana-dashboard-smartctl.json" { } ''
           substitute ${grafanaDashboard 24922 1 "sha256-xYpWbGSc3MAJWEJJBJdyQje0gWBqV2ynXlZKmKm0ClI="} $out \
@@ -167,6 +169,18 @@
               instance = "nixberry-microservices";
             }
           ] { })
+          (job "circus"
+            [
+              {
+                target = "ci.christophhollizeck.dev";
+                instance = "loptland";
+              }
+            ]
+            {
+              scheme = "https";
+              metrics_path = "/prometheus";
+            }
+          )
         ];
       };
 

@@ -14,9 +14,6 @@
       options.local.attic.work.enable =
         lib.mkEnableOption "the private work attic cache (pull via netrc, push via `attic push work:work`)";
 
-      options.local.attic.watchStore.enable =
-        lib.mkEnableOption "pushing every new store path to the cholli attic cache";
-
       config = lib.mkMerge [
         {
           programs.tack = {
@@ -128,7 +125,7 @@
                 sandbox = "relaxed";
                 auto-optimise-store = true;
                 trusted-users = users;
-                allowed-users = users ++ lib.optional config.local.attic.watchStore.enable "attic-watch-store";
+                allowed-users = users;
                 allowed-uris = "github: https://github.com/ git+https://github.com/ gitlab: https://gitlab.com/ git+https://gitlab.com/ git+https://codeberg.org/ git+https://git.christophhollizeck.dev/";
                 substituters = [
                   "https://cache.lix.systems"
@@ -138,6 +135,7 @@
                   "https://cholli.cachix.org"
                   "https://devenv.cachix.org"
                   "https://attic.christophhollizeck.dev/cholli"
+                  "https://ci.christophhollizeck.dev/nix-cache"
                 ];
                 secret-key-files = [ config.sops.secrets."nix/signing-key".path ];
                 trusted-public-keys = [
@@ -151,6 +149,7 @@
                   "cholli:uy8L6bKuXcrm2kIMcjyh/c4QACtfBh5gn2/fvbOBFIE="
                   # generated with: nix key generate-secret --key-name cholli-local-1
                   "cholli-local-1:v/wzL3lqs/CBDwSohhoRHlTJbqsf67DZDqfRDcp0cdA="
+                  "ci.christophhollizeck.dev-1:PXkxaqGHTeBWLNikfJiufvPRTBpVWGAP+saBXUWREQ8="
                 ];
                 fallback = true;
               };
@@ -171,20 +170,6 @@
           };
 
           nix.settings.netrc-file = config.sops.templates."attic-netrc".path;
-        })
-        (lib.mkIf config.local.attic.watchStore.enable {
-          systemd.services.attic-watch-store = {
-            wantedBy = [ "multi-user.target" ];
-            after = [ "network-online.target" ];
-            wants = [ "network-online.target" ];
-            serviceConfig = {
-              ExecStart = "${lib.getExe' pkgs.attic "attic"} watch-store cholli";
-              Restart = "always";
-              RestartSec = 10;
-              DynamicUser = true;
-              SupplementaryGroups = [ "secrets-access" ];
-            };
-          };
         })
       ];
     };

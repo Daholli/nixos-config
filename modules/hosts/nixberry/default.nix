@@ -26,8 +26,6 @@ topLevel: {
         inherit sopsFile;
       };
 
-      local.attic.watchStore.enable = true;
-
       # the cached kernel is built by nixos-raspberrypi's older nixpkgs, which lacks these
       # and the module certificates newer aggregateModules expects
       nixpkgs.overlays = [

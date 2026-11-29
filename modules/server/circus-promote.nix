@@ -37,7 +37,7 @@
             curl -fsS -X POST \
               -H "Authorization: token $(< "$CREDENTIALS_DIRECTORY/token")" \
               -H "Content-Type: application/json" \
-              -d '{"ref":"main"}' \
+              -d '{"ref":"${project.branch}"}' \
               "${config.services.forgejo.settings.server.ROOT_URL}/api/v1/repos/${project.repo}/actions/workflows/${project.promoteWorkflow}/dispatches"
             echo "dispatched ${project.promoteWorkflow} for $rev"
             echo "$rev" > "$STATE_DIRECTORY/rev"

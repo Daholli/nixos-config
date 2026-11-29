@@ -37,6 +37,7 @@
             name = config.networking.hostName;
             runner_url = cfg.runnerUrl;
             max_jobs = cfg.maxJobs;
+            supported_features = config.nix.settings.system-features;
           };
         };
       };

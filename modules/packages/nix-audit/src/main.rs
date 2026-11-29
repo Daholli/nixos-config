@@ -237,7 +237,7 @@ fn web_url() -> String {
     let env = |key| std::env::var(key).ok().filter(|v: &String| !v.is_empty());
     match (env("GITHUB_SERVER_URL"), env("GITHUB_REPOSITORY")) {
         (Some(server), Some(repo)) => format!("{}/{repo}", server.trim_end_matches('/')),
-        _ => String::from("https://git.christophhollizeck.dev/Daholli/nixos-config"),
+        _ => String::from("https://git-old.christophhollizeck.dev/Daholli/nixos-config"),
     }
 }
 

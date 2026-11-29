@@ -37,7 +37,7 @@
         runtimeInputs = [ pkgs.forgejo-mcp ];
         text = ''
           exec forgejo-mcp \
-            -url https://git.christophhollizeck.dev \
+            -url https://git-old.christophhollizeck.dev \
             -token "$(cat ${config.sops.secrets."forgejo/mcp/token".path})" \
             "$@"
         '';

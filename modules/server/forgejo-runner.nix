@@ -80,7 +80,7 @@
               inherit labels;
             };
             server.connections.forgejo = {
-              url = "https://git.christophhollizeck.dev/";
+              url = "https://git-old.christophhollizeck.dev/";
               inherit uuid;
             };
           };

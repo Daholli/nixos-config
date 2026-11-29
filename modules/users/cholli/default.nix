@@ -7,6 +7,7 @@ topLevel: {
         username = "cholli";
 
         key = "ACCFA2DB47795D9E";
+        atprotoDid = "did:plc:zsc5eczdfvoriq3j5uw7cpy4";
 
         authorizedKeys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFrDiO5+vMfD5MimkzN32iw3MnSMLZ0mHvOrHVVmLD0"

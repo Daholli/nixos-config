@@ -24,6 +24,7 @@ topLevel: {
         loptland-acme
         forgejo
         forgejo-runner
+        tangled-knot
         circus
 
         # services
@@ -83,12 +84,14 @@ topLevel: {
 
       programs.ssh = {
         extraConfig = ''
-          Host git.christophhollizeck.dev
+          Host git.christophhollizeck.dev git-old.christophhollizeck.dev
             IdentityFile ${config.sops.secrets."modern-recorder/deploy-key".path}
             IdentitiesOnly yes
         '';
-        knownHosts."git.christophhollizeck.dev".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxMv6Fxv+4Kgf0Uv6qBPqz2DXHt0yE9BE86X3rgubGC";
+        knownHosts."git.christophhollizeck.dev" = {
+          extraHostNames = [ "git-old.christophhollizeck.dev" ];
+          publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxMv6Fxv+4Kgf0Uv6qBPqz2DXHt0yE9BE86X3rgubGC";
+        };
       };
 
       # lets circus evaluate nixberry: its eval-time (IFD) builds are aarch64
@@ -144,6 +147,13 @@ topLevel: {
           uuid = "389bf7c2-6081-4d95-8f0a-7e0469d9d753";
           labels = [ "container:docker://node:20-bookworm" ];
         };
+      };
+
+      local.tangledKnot = {
+        sopsFile = ../../../secrets/secrets-loptland.yaml;
+        hostname = "git.christophhollizeck.dev";
+        admins = [ topLevel.config.flake.meta.users.cholli.atprotoDid ];
+        contactEmail = topLevel.config.flake.meta.users.cholli.email;
       };
     };
 }

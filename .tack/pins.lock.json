@@ -47,6 +47,7 @@
     "sops-nix": "github:Mic92/sops-nix",
     "systems": "github:nix-systems/default-linux",
     "systems-default": "github:nix-systems/default",
+    "tangled": "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is",
     "titrack": "github:Daholli/TiTrack",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "website": "git+https://git.christophhollizeck.dev/cholli/website.git",
@@ -443,6 +444,14 @@
     "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
     "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
     "lastModified": 1791244623
+  },
+  "tangled": {
+    "type": "git",
+    "url": "https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is",
+    "ref": "HEAD",
+    "rev": "1643b6d54f57b32ad8fbb24159030703835a898c",
+    "narHash": "sha256-Bd4pxtQuxMqq/06alD66l0S4nzWPYLPXkVRQ/FIkm5Q=",
+    "lastModified": 1795960033
   },
   "titrack": {
     "type": "github",

@@ -1,4 +1,4 @@
-{
+topLevel: {
   flake.modules.nixos."hosts/loptland" =
     {
       config,
@@ -155,7 +155,7 @@
             };
           };
 
-          "git.${domainName}" = lib.mkIf config.services.forgejo.enable {
+          "git-old.${domainName}" = lib.mkIf config.services.forgejo.enable {
             forceSSL = true;
             useACMEHost = domainName;
 
@@ -182,6 +182,33 @@
                   '';
                 };
                 "/metrics".return = "404";
+              };
+          };
+
+          # no anubis or geofence: the tangled appview and git clients talk to the knot directly.
+          # knot paths start with xrpc, .well-known, a did or a dotted handle; the rest is forgejo's
+          "git.${domainName}" = lib.mkIf config.services.tangled.knot-rs.enable {
+            forceSSL = true;
+            useACMEHost = domainName;
+
+            locations =
+              lib.genAttrs
+                [
+                  "= /"
+                  "/xrpc/"
+                  "/.well-known/"
+                  "~ ^/did:"
+                  "~ ^/[^/]+\\.[^/]+/"
+                ]
+                (_: {
+                  proxyPass = "http://${config.services.tangled.knot-rs.settings.server.listen_addr}";
+                  proxyWebsockets = true;
+                  extraConfig = ''
+                    client_max_body_size 200M;
+                  '';
+                })
+              // {
+                "/".return = "308 https://git-old.${domainName}$request_uri";
               };
           };
 
@@ -289,6 +316,12 @@
           "alwayssleepy.online" = {
             forceSSL = true;
             useACMEHost = matrixDomain;
+
+            # atproto handle verification for alwayssleepy.online
+            locations."= /.well-known/atproto-did".extraConfig = ''
+              default_type text/plain;
+              return 200 "${topLevel.config.flake.meta.users.cholli.atprotoDid}";
+            '';
 
             locations."/.well-known/matrix/server" = {
               extraConfig = ''

@@ -87,7 +87,7 @@ topLevel: {
                 ];
                 strategy = "incremental";
               };
-              lfs."https://git.christophhollizeck.dev/Daholli/nixos-config.git/info/lfs".locksverify = true;
+              lfs."https://git-old.christophhollizeck.dev/Daholli/nixos-config.git/info/lfs".locksverify = true;
             };
           };
 

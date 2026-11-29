@@ -97,7 +97,7 @@
           };
 
           nix = {
-            package = pkgs.lix;
+            package = inputs.lix.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
             extraOptions = "!include ${config.sops.templates."access_tokens.conf".path}";
 
@@ -126,7 +126,7 @@
                 auto-optimise-store = true;
                 trusted-users = users;
                 allowed-users = users;
-                allowed-uris = "github: https://github.com/ git+https://github.com/ gitlab: https://gitlab.com/ git+https://gitlab.com/ git+https://codeberg.org/ git+https://git.christophhollizeck.dev/";
+                allowed-uris = "github: https://github.com/ git+https://github.com/ gitlab: https://gitlab.com/ git+https://gitlab.com/ git+https://codeberg.org/ git+https://git.christophhollizeck.dev/ git+https://git-old.christophhollizeck.dev/";
                 substituters = [
                   "https://cache.lix.systems"
                   "https://nix-community.cachix.org"

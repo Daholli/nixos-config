@@ -60,8 +60,8 @@
 
         settings = {
           server = {
-            DOMAIN = "git.${domainName}";
-            ROOT_URL = "https://git.${domainName}";
+            DOMAIN = "git-old.${domainName}";
+            ROOT_URL = "https://git-old.${domainName}";
             HTTP_PORT = forgejoPort;
           };
 

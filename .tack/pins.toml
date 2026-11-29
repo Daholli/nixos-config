@@ -294,3 +294,9 @@ nixpkgs = "nixpkgs"
 
 [inputs.circus]
 url = "github:Daholli/circus/refactor-runner-only-missing-paths"
+
+[inputs.lix]
+url = "git+https://git.lix.systems/lix-project/lix?ref=release-2.96"
+
+[inputs.tangled]
+url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is"

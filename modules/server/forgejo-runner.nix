@@ -80,7 +80,7 @@
               inherit labels;
             };
             server.connections.forgejo = {
-              url = "https://git.christophhollizeck.dev/";
+              url = "https://git-old.christophhollizeck.dev/";
               inherit uuid;
             };
           };
@@ -109,7 +109,7 @@
                 openssh
                 tack
                 wget
-                lix
+                config.nix.package
                 inputs.omnix.packages.${pkgs.stdenv.hostPlatform.system}.default
               ];
             };

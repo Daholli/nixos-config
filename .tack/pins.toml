@@ -300,4 +300,4 @@ url = "github:0xc000022070/zen-browser-flake"
 nixpkgs = "nixpkgs"
 
 [inputs.circus]
-url = "github:manic-systems/circus"
+url = "github:Daholli/circus/refactor-runner-only-missing-paths"

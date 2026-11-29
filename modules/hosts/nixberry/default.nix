@@ -28,6 +28,28 @@ topLevel: {
 
       local.attic.watchStore.enable = true;
 
+      # the cached kernel is built by nixos-raspberrypi's older nixpkgs, which lacks these
+      # and the module certificates newer aggregateModules expects
+      nixpkgs.overlays = [
+        (_: _: {
+          inherit (inputs.nixos-raspberrypi.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system})
+            aggregateModules
+            ;
+        })
+      ];
+      boot.kernelPackages =
+        inputs.nixos-raspberrypi.packages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_rpi5.extend
+          (
+            _: kprev: {
+              kernel = kprev.kernel.overrideAttrs (old: {
+                passthru = (old.passthru or { }) // {
+                  target = "Image";
+                  buildDTBs = true;
+                };
+              });
+            }
+          );
+
       local.circusAgent = {
         sopsFile = ../../../secrets/secrets-nixberry.yaml;
         # loptland over tailscale

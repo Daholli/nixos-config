@@ -202,9 +202,7 @@ nixpkgs = "nixpkgs"
 
 [inputs.nixos-raspberrypi]
 url = "github:nvmd/nixos-raspberrypi/develop"
-
-[inputs.nixos-raspberrypi.follows]
-nixpkgs = "nixpkgs-rpi-kernel"
+exclude_follow = [ "nixpkgs" ]
 
 [inputs.nixos-raspberrypi-installer]
 url = "github:Daholli/nixos-raspberrypi/develop"
@@ -220,11 +218,6 @@ url = "github:nixos/nixpkgs/nixos-unstable"
 
 [inputs.nixpkgs-master]
 url = "github:nixos/nixpkgs/master"
-
-# pinned by rev so nightly updates don't rebuild the Pi kernel natively; bump by hand
-[inputs.nixpkgs-rpi-kernel]
-url = "github:nixos/nixpkgs?rev=1c89083e451e891152365b799595cf7790a43325"
-frozen = true
 
 [inputs.nixpkgs-unstable]
 url = "github:nixos/nixpkgs/nixos-unstable"
@@ -300,4 +293,4 @@ url = "github:0xc000022070/zen-browser-flake"
 nixpkgs = "nixpkgs"
 
 [inputs.circus]
-url = "github:manic-systems/circus"
+url = "github:Daholli/circus/refactor-runner-only-missing-paths"

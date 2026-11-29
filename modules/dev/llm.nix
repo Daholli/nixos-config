@@ -149,6 +149,10 @@
 
           settings = {
             theme = "auto";
+            attribution = {
+              commit = "";
+              pr = "";
+            };
             autoCompactEnabled = true;
             model = "opus";
             effortLevel = "medium";

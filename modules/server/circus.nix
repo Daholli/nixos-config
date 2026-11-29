@@ -83,6 +83,18 @@ topLevel: {
                   ];
                   description = "Flake output attributes to build, one jobset each.";
                 };
+                promoteWorkflow = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  example = "promote.yaml";
+                  description = "Workflow on `repo` to dispatch once the `promoteJobsets` channels agree on a new revision.";
+                };
+                promoteJobsets = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = project.config.jobsets;
+                  defaultText = lib.literalExpression "jobsets";
+                  description = "Jobsets whose channels must agree before `promoteWorkflow` is dispatched.";
+                };
               };
               config.url = lib.mkIf (project.config.repo != null) (
                 lib.mkDefault "${config.services.forgejo.settings.server.ROOT_URL}/${project.config.repo}.git"
@@ -132,6 +144,13 @@ topLevel: {
 
         services.circus = {
           enable = true;
+          # agents stream outputs over a second connection that never registers, which the
+          # runner otherwise drops after 30s, so only small closures made it across
+          queueRunnerPackage =
+            inputs.circus.packages.${pkgs.stdenv.hostPlatform.system}.circus-queue-runner.overrideAttrs
+              (old: {
+                patches = (old.patches or [ ]) ++ [ ./circus/output-sink-register-deadline.patch ];
+              });
           server.enable = true;
           evaluator.enable = true;
           queueRunner.enable = true;

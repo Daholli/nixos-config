@@ -118,10 +118,13 @@ topLevel: {
         sopsFile = ../../../secrets/secrets-loptland.yaml;
         domain = "ci.christophhollizeck.dev";
         notifyWebhook = true;
+        workers = 2;
         joinTokens.nixberry = "2731b449d3bba05def4f5400c2022b44f7f465681fe9369b4600f3fe4bf0ffa7";
         projects.nixos-config = {
           repo = "Daholli/nixos-config";
           branch = "develop";
+          promoteWorkflow = "promote.yaml";
+          promoteJobsets = [ "nixosConfigurations" ];
           jobsets = [
             "nixosConfigurations"
             "packages"

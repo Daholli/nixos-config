@@ -24,7 +24,8 @@ jobs:
       - name: Update pins
         run: |
           cd ${{ env.FORGEJO_WORKSPACE }}
-          tack update
+          # forgejo's job token in GITHUB_TOKEN would win over nix.conf and github rejects it
+          env -u GITHUB_TOKEN -u GH_TOKEN tack update
       - name: Commit new pins
         run: |
           git config --local user.email "forgejo-actions[bot]@christophhollizeck.dev"

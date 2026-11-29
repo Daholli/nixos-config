@@ -127,9 +127,9 @@ topLevel: {
         workers = 2;
         joinTokens.nixberry = "2731b449d3bba05def4f5400c2022b44f7f465681fe9369b4600f3fe4bf0ffa7";
         projects.nixos-config = {
-          repo = "Daholli/nixos-config";
+          forge = "none";
+          url = "https://git.christophhollizeck.dev/daholli.alwayssleepy.online/infra";
           branch = "develop";
-          promoteWorkflow = "promote.yaml";
           promoteJobsets = [ "nixosConfigurations" ];
           jobsets = [
             "nixosConfigurations"
@@ -155,6 +155,7 @@ topLevel: {
       };
 
       local.infraAutomation = {
+        enable = true;
         sopsFile = ../../../secrets/secrets-loptland.yaml;
         repoUrl = "ssh://daholli.alwayssleepy.online@git.christophhollizeck.dev:2222/daholli.alwayssleepy.online/infra";
       };

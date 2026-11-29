@@ -163,7 +163,7 @@
                 args = [ "--semantic-tokens=true" ];
                 config.nixd =
                   let
-                    myFlake = "(builtins.getFlake (toString /home/cholli/projects/config))";
+                    myFlake = "(builtins.getFlake (toString /home/cholli/projects/daholli/infra))";
                     nixosOpts = "${myFlake}.nixosConfigurations.manin.options";
                   in
                   {

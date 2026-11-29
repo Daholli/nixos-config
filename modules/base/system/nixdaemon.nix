@@ -68,7 +68,7 @@
           programs.nh = {
             enable = true;
             package = inputs.nh-flake.packages.${pkgs.stdenv.hostPlatform.system}.nh;
-            flake = "/home/${username}/projects/config";
+            flake = "/home/${username}/projects/daholli/infra";
 
             clean.enable = true;
             clean.extraArgs = "--keep-since 7d --keep 5";

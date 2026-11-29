@@ -289,14 +289,6 @@
     "narHash": "sha256-3ITm5fdJpy9Mc0z6D7v2bi+OHgh4VuaF2uSvk0YMaa8=",
     "lastModified": 1795893729
   },
-  "nixpkgs-rpi-kernel": {
-    "type": "github",
-    "owner": "nixos",
-    "repo": "nixpkgs",
-    "rev": "1c89083e451e891152365b799595cf7790a43325",
-    "narHash": "sha256-Y1CiZ4SoBUjLQyQM/pY+rS2dXD3CHLPstF0lmOc73D4=",
-    "lastModified": 1793341285
-  },
   "nixpkgs-unstable": {
     "type": "github",
     "owner": "nixos",

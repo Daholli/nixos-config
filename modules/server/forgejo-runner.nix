@@ -109,7 +109,7 @@
                 openssh
                 tack
                 wget
-                lix
+                config.nix.package
                 inputs.omnix.packages.${pkgs.stdenv.hostPlatform.system}.default
               ];
             };

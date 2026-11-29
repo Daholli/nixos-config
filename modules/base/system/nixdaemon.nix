@@ -97,7 +97,7 @@
           };
 
           nix = {
-            package = pkgs.lix;
+            package = inputs.lix.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
             extraOptions = "!include ${config.sops.templates."access_tokens.conf".path}";
 

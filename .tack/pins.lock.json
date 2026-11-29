@@ -22,6 +22,7 @@
     "home-manager": "github:nix-community/home-manager/master",
     "import-tree": "github:vic/import-tree",
     "jbcontext-src": "https://download.jetbrains.com/jetbrains-context/builds/v0.9.23.1883/context-native-linux-x64-0.9.23.1883",
+    "lix": "git+https://git.lix.systems/lix-project/lix?ref=release-2.96",
     "llm-agents-nix": "github:numtide/llm-agents.nix",
     "mcp-servers-nix": "github:natsukium/mcp-servers-nix",
     "nh-flake": "github:nix-community/nh",
@@ -234,6 +235,14 @@
     "url": "https://download-cdn.jetbrains.com/jetbrains-context/builds/v0.9.23.1883/context-native-linux-x64-0.9.23.1883?Expires=1795942558&Signature=NVVgnswDaUWmlHTCs14tSvv~KBo4B5Iuo-MQDTrTk4aY-x5KtGpZcqOue-IhtWqRm5zT9iCyYHeT48DrQqaoEqtTcIr8UTLL3GMl8bGOntpCdw1ABdQjsbZ3wOj8TB-KkBUk7Hs4L~u0NESdDInByp7RhMLmORlRGSbTQsh2kr3ujURzm0f7PS240iemmorphcUTtMRsAZXZi8mMRytgyx3Vyl29jmU90TkRXia6NXdxMDdYuG7vFOK5X~aXFzVk7YgrpQDzsqkUMUZEl-OafvYGGYu7zGs1pNMM5L725rwej3nxXEZebMF50wqcjwNT-i2rwP2QuT0KcH6cHFoRCw__&Key-Pair-Id=K2PI9GMSMWJY0",
     "sha256": "sha256-j+2homiTfmHiwATrAzZ3sMn5mEfX1IPFN4oKI/9H8hU=",
     "unpack": "file"
+  },
+  "lix": {
+    "type": "git",
+    "url": "https://git.lix.systems/lix-project/lix",
+    "ref": "refs/heads/release-2.96",
+    "rev": "202b739704a2d3a8e7dfb4cdd53435adbac3d889",
+    "narHash": "sha256-e3NYnUZrELIXz1k51j940H3wlHq0j0ULM/vcUrvoA80=",
+    "lastModified": 1794334490
   },
   "llm-agents-nix": {
     "type": "github",

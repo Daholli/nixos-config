@@ -1,0 +1,83 @@
+diff --git a/crates/queue-runner/src/rpc/server.rs b/crates/queue-runner/src/rpc/server.rs
+index feec4d1..804ac83 100644
+--- a/crates/queue-runner/src/rpc/server.rs
++++ b/crates/queue-runner/src/rpc/server.rs
+@@ -374,9 +374,11 @@ async fn serve_one(
+   let registered_machine: Arc<parking_lot::Mutex<Option<RegisteredAgent>>> =
+     Arc::new(parking_lot::Mutex::new(None));
+   let closed = CancellationToken::new();
++  let authenticated = Arc::new(std::sync::atomic::AtomicBool::new(false));
+ 
+   tokio::task::spawn_local({
+     let slot = Arc::downgrade(&registered_machine);
++    let deadline_authenticated = Arc::clone(&authenticated);
+     let deadline_closed = closed.clone();
+     async move {
+       tokio::select! {
+@@ -385,7 +387,8 @@ async fn serve_one(
+       }
+       let unregistered = slot
+         .upgrade()
+-        .is_some_and(|machine| machine.lock().is_none());
++        .is_some_and(|machine| machine.lock().is_none())
++        && !deadline_authenticated.load(std::sync::atomic::Ordering::Relaxed);
+       if unregistered {
+         tracing::debug!(?peer, "closing rpc connection that never registered");
+         deadline_closed.cancel();
+@@ -399,6 +402,7 @@ async fn serve_one(
+     Arc::clone(&pool),
+     db_pool.clone(),
+     Arc::clone(&registered_machine),
++    Arc::clone(&authenticated),
+     closed.clone(),
+   )
+   .await;
+@@ -441,6 +445,7 @@ async fn run_rpc(
+   pool: Arc<AgentPool>,
+   db_pool: PgPool,
+   registered_machine: Arc<parking_lot::Mutex<Option<RegisteredAgent>>>,
++  authenticated: Arc<std::sync::atomic::AtomicBool>,
+   closed: CancellationToken,
+ ) -> misstep::Result<()> {
+   if let Some(tls) = cfg.tls.as_ref() {
+@@ -461,6 +466,7 @@ async fn run_rpc(
+       pool,
+       db_pool,
+       registered_machine,
++      authenticated: Arc::clone(&authenticated),
+       peer_cert,
+       closed: closed.clone(),
+     };
+@@ -483,6 +489,7 @@ async fn run_rpc(
+       pool,
+       db_pool,
+       registered_machine,
++      authenticated: Arc::clone(&authenticated),
+       peer_cert: PeerCertIdentity::default(),
+       closed: closed.clone(),
+     };
+@@ -570,6 +577,8 @@ struct RunnerImpl {
+   pool:               Arc<AgentPool>,
+   db_pool:            PgPool,
+   registered_machine: Arc<parking_lot::Mutex<Option<RegisteredAgent>>>,
++  /// Set by a valid `openOutputSink` token, which authenticates without registering.
++  authenticated:      Arc<std::sync::atomic::AtomicBool>,
+   /// Client certificate identity, if one was presented.
+   peer_cert:          PeerCertIdentity,
+   closed:             CancellationToken,
+@@ -1328,6 +1337,7 @@ impl runner::Server for RunnerImpl {
+     mut results: runner::OpenOutputSinkResults,
+   ) -> Promise<(), capnp::Error> {
+     let output_sinks = Arc::clone(&self.cfg.output_sinks);
++    let authenticated = Arc::clone(&self.authenticated);
+     Promise::from_future(async move {
+       let pr = params.get()?;
+       let build_id =
+@@ -1349,6 +1359,7 @@ impl runner::Server for RunnerImpl {
+       results
+         .get()
+         .set_sink(capnp_rpc::new_client::<output_sink::Client, _>(sink));
++      authenticated.store(true, std::sync::atomic::Ordering::Relaxed);
+       Ok(())
+     })
+   }

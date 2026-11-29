@@ -132,6 +132,13 @@ topLevel: {
 
         services.circus = {
           enable = true;
+          # agents stream outputs over a second connection that never registers, which the
+          # runner otherwise drops after 30s, so only small closures made it across
+          queueRunnerPackage =
+            inputs.circus.packages.${pkgs.stdenv.hostPlatform.system}.circus-queue-runner.overrideAttrs
+              (old: {
+                patches = (old.patches or [ ]) ++ [ ./circus/output-sink-register-deadline.patch ];
+              });
           server.enable = true;
           evaluator.enable = true;
           queueRunner.enable = true;

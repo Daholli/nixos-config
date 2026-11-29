@@ -20,6 +20,7 @@
       "*.directory"
       "*.face"
       "*.fish"
+      "*.patch"
       "*.png"
       "*.jpg"
       "*.jpeg"
